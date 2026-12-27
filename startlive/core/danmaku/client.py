@@ -77,12 +77,10 @@ class DanmakuClient:
                 self._check_identity()
                 if not bootstrap.key or not bootstrap.host or not 0 < bootstrap.port <= 65535:
                     raise DanmakuProtocolError("业务推送连接信息不完整")
-                protocol = self.protocol_factory(self.identity, settings,
-                                                 sequence_ack=lambda values:
-                                                 self.sequence_ack(
-                                                     self.identity,
-                                                     settings.queue_uuid,
-                                                     values))
+                protocol = self.protocol_factory(
+                    self.identity, settings,
+                    sequence_ack=lambda values: self.sequence_ack(
+                        self.identity, values))
             transport = self.transport_factory(
                 cancelled=lambda: bool(self.cancellation))
             self._transport = transport

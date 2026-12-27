@@ -36,6 +36,6 @@ STATUS_STATES = {
 }
 
 VIDEO_STATUS_STATES = {
-    101: NativePkState.PREPARING, 201: NativePkState.PKING,
-    304: NativePkState.EXIT, 404: NativePkState.FREEZING,
+    status: STATUS_STATES[status]
+    for status in (101, 201, 304, 401, 404, 601, 610)
 }
