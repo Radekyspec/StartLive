@@ -1,19 +1,19 @@
 """RTC admission, media notifications and resource retirement for one session."""
 from dataclasses import replace
 
+from startlive.PySide.interface_adapters.pk.rtc_presenter import PkRtcPresenter
 from startlive.core.constant.pk import NativeInteractionState, PkPhase, PkMode
 from startlive.core.constant.pk_session import RtcMediaStage
-from startlive.core.pk.identity import require_current_identity
 from startlive.core.exceptions import PkError
+from startlive.core.pk.identity import require_current_identity
 from startlive.core.pk.join import prepare_join
-from startlive.core.workers.pk.rtc_media import RtcMediaWorker
 from startlive.core.pk.peers import PkPeerRegistry, default_media_preference
 from startlive.core.pk.states.mute import RtcMuteState, RtcMuteUpdate
 from startlive.core.pk.states.peers import RtcUserEvent
 from startlive.core.pk.states.room_info import RtcBusinessMessage
-from startlive.core.workers.pk.publication_ready import PkPublicationReadyWorker
 from startlive.core.workers.base.CallbackPresenter import CallbackPresenter
-from startlive.PySide.interface_adapters.pk.rtc_presenter import PkRtcPresenter
+from startlive.core.workers.pk.publication_ready import PkPublicationReadyWorker
+from startlive.core.workers.pk.rtc_media import RtcMediaWorker
 from .room_info_controller import PkRoomInfoController
 
 
@@ -334,9 +334,9 @@ class PkRtcLifecycle:
         if self.worker is not None and not session.stopping:
             session._trace("session.rtc.stop_requested",
                            generation=self.generation)
-            # Retire HTTP reconciliation while this media owner exits; push
-            # round updates are replayed only after local cleanup completes.
-            if self.event.biz_label == "classic_pk" and session.round.polling:
+            # A peer can leave before the terminal PK_INFO arrives. Resume
+            # polling after cleanup only if buffered pushes left a round active.
+            if session.round.polling:
                 session._exit_query_resume_pending = True
             session.round.stop_polling()
             self.publisher_ready = False
