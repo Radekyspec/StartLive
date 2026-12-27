@@ -120,7 +120,11 @@ class PkRoundState:
         self.flag3d0_unknown = basic.status in (301, 501, 602)
         action = PkInfoAction.UPDATED
         statuses = STATUS_STATES if info.legacy else VIDEO_STATUS_STATES
-        if basic.status >= 1001 if info.legacy else basic.status == 1401:
+        # Video PK_INFO and v2/pk/info can end at 1001 after punishment
+        # or at 1401 on the exit path. Both end the round independently of RTC.
+        ended = (basic.status >= 1001 if info.legacy
+                 else basic.status in (1001, 1401))
+        if ended:
             action = PkInfoAction.ROUND_ENDED
         elif basic.status == 0:
             if info.match.match_status == 0:
