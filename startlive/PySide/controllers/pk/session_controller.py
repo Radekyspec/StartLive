@@ -5,6 +5,7 @@ from startlive.core.constant.pk import NativeInteractionState, NativePkType, \
     PkMode, PkPhase
 from startlive.core.constant.pk_api import PK_CLASSIC_INFO_UNAVAILABLE
 from startlive.core.constant.pk_info import NativePkState, PkInfoAction
+from startlive.core.danmaku.connection import DanmakuConnection
 from startlive.core.exceptions import PkError
 from startlive.core.pk.identity import require_current_identity
 from startlive.core.pk.pk_eligibility import pk_start_block_reason
@@ -29,12 +30,11 @@ from startlive.core.pk.states.info import PkClassicInfoResult, PkInfoDecision
 from startlive.core.pk.trace import pk_trace
 from startlive.core.pk.trace_id import new_trace_id
 from startlive.core.pk.video_eligibility import video_block_reason
+from startlive.core.workers.pk.push import PkPushWorker
 from .continuous_controller import PkContinuousController
 from .directed_invite import PkDirectedInviteController
 from .exit_controller import PkExitController
 from .match_controller import PkMatchController
-from startlive.core.danmaku.connection import DanmakuConnection
-from startlive.core.workers.pk.push import PkPushWorker
 from .round_controller import PkRoundController
 from .round_presentation import PkRoundPresentation
 
@@ -664,12 +664,7 @@ class PkSessionController:
         self.presentation.ended = False
         self.presentation.render()
         if not isinstance(self.flow, PkMatchController):
-            self.flow = PkMatchController(self.manager, self.identity,
-                                          NativePkType.DOUBLE_RANDOM,
-                                          waiting=self._waiting,
-                                          cancelled=self._cancelled,
-                                          failed=self._flow_failed,
-                                          intercepted=self._intercepted)
+            self.flow = PkMatchController(self)
         self.flow.phase = PkPhase.FINISHED
         self.view.set_active(True)
         self._status("正在继续随机匹配…")
